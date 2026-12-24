@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+cmake_minimum_required(VERSION 3.24)
+project(vitro-cleaner VERSION 0.1.0 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(APP_ID io.github.jvwaldrich0.VitroCleaner)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+# Where the part that runs as root is. Only root may write there, so it isn't in the home folder like the rest
+set(ENGINE_DIR /usr/local/libexec/vitro-cleaner)
+
+find_package(Qt6 6.9 REQUIRED COMPONENTS Concurrent DBus Quick Svg Widgets LinguistTools)
+find_package(Qt6 OPTIONAL_COMPONENTS Test)
+find_package(KF6WindowSystem REQUIRED)
+find_package(Threads REQUIRED)
+find_package(PkgConfig)
+if(PkgConfig_FOUND)
+    pkg_check_modules(ALPM IMPORTED_TARGET libalpm) # of pacman. Without it there are no old packages to clean
+endif()
+include(GNUInstallDirs)
+qt_standard_project_setup(REQUIRES 6.9 I18N_TRANSLATED_LANGUAGES pt es)
+set(DEFINITIONS QT_NO_CAST_FROM_ASCII QT_NO_KEYWORDS APP_ID="${APP_ID}" APP_VERSION="${PROJECT_VERSION}" ENGINE_DIR="${ENGINE_DIR}")
+set(OPTIONS -Wall -Wextra -Wno-missing-field-initializers)
+
+# reading and deleting, without Qt: the engine has only the first of these
+add_library(stale STATIC src/held.h src/held.cpp src/stale.h src/stale.cpp)
+if(ALPM_FOUND)
+    target_link_libraries(stale PUBLIC PkgConfig::ALPM)
+    target_compile_definitions(stale PRIVATE HAVE_ALPM)
+endif()
+add_library(disk STATIC src/scan.h src/scan.cpp src/item.h src/item.cpp src/places.h src/places.cpp src/trash.h src/trash.cpp src/running.h src/running.cpp)
+target_link_libraries(disk PUBLIC stale Threads::Threads)
+add_executable(vitro-cleaner-engine engine/main.cpp)
+target_link_libraries(vitro-cleaner-engine PRIVATE stale)
+
+# the service that says when a disk is filling up: it has no part in the deleting
+qt_add_library(watch STATIC src/space.h src/space.cpp src/service.h src/service.cpp src/text.h src/text.cpp)
+target_link_libraries(watch PUBLIC Qt6::DBus)
+qt_add_executable(vitro-cleanerd src/daemon.cpp)
+target_link_libraries(vitro-cleanerd PRIVATE watch)
+
+# the window
+file(GLOB QML_FILES RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
+set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+qt_add_library(window STATIC)
+qt_add_qml_module(window URI VitroCleaner
+    SOURCES src/desk.h src/desk.cpp src/usage.h src/usage.cpp src/cleanup.h src/cleanup.cpp src/rings.h src/rings.cpp src/frame.h src/frame.cpp src/mark.h src/mark.cpp
+    QML_FILES ${QML_FILES})
+target_link_libraries(window PUBLIC disk watch Qt6::Concurrent Qt6::DBus Qt6::Quick Qt6::Svg Qt6::Widgets KF6::WindowSystem)
+target_include_directories(window PUBLIC src)
+qt_add_executable(vitro-cleaner src/main.cpp)
+target_link_libraries(vitro-cleaner PRIVATE window windowplugin)
+qt_add_resources(vitro-cleaner "icon" PREFIX "/" BASE data FILES data/icon.svg)
+qt_add_translations(TARGETS vitro-cleaner vitro-cleanerd SOURCE_TARGETS window vitro-cleaner vitro-cleanerd watch PLURALS_TS_FILE i18n/vitro-cleaner_en.ts TS_FILES i18n/vitro-cleaner_pt.ts i18n/vitro-cleaner_es.ts RESOURCE_PREFIX /i18n)
+
+set(OURS stale disk vitro-cleaner-engine watch window vitro-cleanerd vitro-cleaner)
+if(TARGET Qt6::Test)
+    enable_testing()
+    foreach(name disk trash stale space window)
+        if(EXISTS ${CMAKE_SOURCE_DIR}/tests/tst_${name}.cpp)
+            qt_add_executable(tst_${name} EXCLUDE_FROM_ALL tests/tst_${name}.cpp tests/tree.h)
+            target_link_libraries(tst_${name} PRIVATE window windowplugin Qt6::Test)
+            # on a bus of its own: nothing reaches the desktop
+            add_test(NAME ${name} COMMAND dbus-run-session --config-file=${CMAKE_SOURCE_DIR}/tests/bus.conf -- $<TARGET_FILE:tst_${name}>)
+            set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+            list(APPEND OURS tst_${name})
+        endif()
+    endforeach()
+endif()
+foreach(target ${OURS})
+    target_include_directories(${target} PRIVATE src)
+    target_compile_definitions(${target} PRIVATE ${DEFINITIONS})
+    target_compile_options(${target} PRIVATE ${OPTIONS})
+endforeach()
+
+configure_file(data/vitro-cleaner.desktop.in ${APP_ID}.desktop @ONLY)
+configure_file(data/dbus-service.in ${APP_ID}.service @ONLY)
+configure_file(data/dbus-window.in ${APP_ID}.Window.service @ONLY)
+configure_file(data/vitro-cleaner.service.in vitro-cleaner.service @ONLY)
+configure_file(engine/policy.in ${APP_ID}.policy @ONLY)
+install(TARGETS vitro-cleaner vitro-cleanerd)
+install(FILES ${CMAKE_BINARY_DIR}/${APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES ${CMAKE_BINARY_DIR}/vitro-cleaner.service DESTINATION lib/systemd/user)
+install(FILES ${CMAKE_BINARY_DIR}/${APP_ID}.service ${CMAKE_BINARY_DIR}/${APP_ID}.Window.service DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
+install(FILES data/icon.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps RENAME ${APP_ID}.svg)

@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Vitro Cleaner
+Name[es]=Vitro Cleaner
+Name[pt]=Vitro Cleaner
+GenericName=Disk usage and cleanup
+GenericName[es]=Uso del disco y limpieza
+GenericName[pt]=Uso de disco e limpeza
+Comment=See what takes up the disk, and clean it with care
+Comment[es]=Vea qué ocupa el disco y límpielo con cuidado
+Comment[pt]=Veja o que ocupa o disco e limpe com cuidado
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/vitro-cleaner
+Icon=@APP_ID@
+Terminal=false
+StartupNotify=true
+StartupWMClass=vitro-cleaner
+Categories=Qt;KDE;System;Filesystem;
+Keywords=disk;space;usage;clean;cleaner;cache;trash;free;storage;filelight;baobab;vitro;disco;espaço;espacio;limpeza;limpieza;limpar;lixeira;papelera;

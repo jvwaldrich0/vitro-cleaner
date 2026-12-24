@@ -1,0 +1,16 @@
+[Unit]
+Description=Vitro Cleaner: says when a disk is filling up
+# whatever ends it, it comes back
+StartLimitIntervalSec=0
+
+[Service]
+Type=dbus
+BusName=@APP_ID@
+ExecStart=@CMAKE_INSTALL_FULL_BINDIR@/vitro-cleanerd
+Restart=always
+RestartSec=1
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=graphical-session.target

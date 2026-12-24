@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+    <vendor>Vitro</vendor>
+    <vendor_url>https://github.com/jvwaldrich0/vitro</vendor_url>
+    <icon_name>@APP_ID@</icon_name>
+    <action id="@APP_ID@.engine">
+        <description>Delete old packages and old logs</description>
+        <description xml:lang="pt">Apagar pacotes antigos e logs antigos</description>
+        <description xml:lang="es">Eliminar paquetes antiguos y registros antiguos</description>
+        <message>Authentication is required to delete the old packages and logs that Vitro Cleaner showed</message>
+        <message xml:lang="pt">É preciso autenticar-se para apagar os pacotes e logs antigos que o Vitro Cleaner mostrou</message>
+        <message xml:lang="es">Es necesario autenticarse para eliminar los paquetes y registros antiguos que mostró Vitro Cleaner</message>
+        <defaults>
+            <allow_any>auth_admin</allow_any>
+            <allow_inactive>auth_admin</allow_inactive>
+            <allow_active>auth_admin</allow_active>
+        </defaults>
+        <annotate key="org.freedesktop.policykit.exec.path">@ENGINE_DIR@/vitro-cleaner-engine</annotate>
+    </action>
+</policyconfig>
