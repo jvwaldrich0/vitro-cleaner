@@ -28,12 +28,11 @@ static std::string text(const Names &names)
 static QByteArray run(const QString &program, const QStringList &arguments, int *code = nullptr)
 {
     QProcess process;
-    process.setProcessChannelMode(QProcess::MergedChannels);
     process.start(program, arguments);
     process.waitForFinished(60000);
     if (code)
         *code = process.exitStatus() == QProcess::NormalExit ? process.exitCode() : -1;
-    return process.readAll();
+    return process.readAllStandardOutput();
 }
 #define SAME(a, b) QCOMPARE(QByteArray::fromStdString(text(a)), QByteArray::fromStdString(text(b)))
 

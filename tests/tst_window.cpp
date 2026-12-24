@@ -273,6 +273,8 @@ private Q_SLOTS:
         QTRY_COMPARE(house.all("home/.cache/one"), one);
         QVERIFY(!house.has("home/.local/share/Trash/files/one"));
         QVERIFY(o.looked());
+        QCOMPARE(o.desk.cleanup()->caches().value(u"items"_s).toList().size(), 2); // and is in the list again
+        QVERIFY(Open::find(o.window->contentItem(), [](QQuickItem *item) { return item->property("text").toString() == "one"_L1; }));
         QVERIFY(o.desk.cleanup()->chosen().isEmpty());
     }
     void whatCantBeReadIsSaid()

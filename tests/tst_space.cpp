@@ -183,7 +183,7 @@ broken line
             QProcess process;
             process.start(u"gdbus"_s, {u"call"_s, u"--session"_s, u"--dest"_s, QStringLiteral(APP_ID), u"--object-path"_s, u"/Disks"_s, u"--method"_s, QStringLiteral(APP_ID) + u".State"_s});
             (void)QTest::qWaitFor([&] { return process.state() == QProcess::NotRunning; }, 10000);
-            return process.readAll();
+            return process.readAllStandardOutput();
         };
         if (!QStandardPaths::findExecutable(u"gdbus"_s).isEmpty())
             QVERIFY(state().contains("\"free\":100000000000"));

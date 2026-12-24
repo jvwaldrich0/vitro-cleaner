@@ -389,11 +389,10 @@ private Q_SLOTS:
         house.folder("home/.cache/program/bind");
         const All others = house.others();
         QProcess process;
-        process.setProcessChannelMode(QProcess::MergedChannels);
         process.start(QStringLiteral("unshare"), {QStringLiteral("-rm"), QStringLiteral("sh"), QStringLiteral("-c"),
             QStringLiteral("t=\"$1/home/.local/share/Trash/files/old\"; mount --bind \"$1/outside\" \"$t/bind\" && mount --bind \"$1/outside/keep\" \"$t/file\" && mount --bind \"$1/home/Documents\" \"$1/home/.cache/program/bind\" && exec \"$0\" --wipe \"$1\""), QCoreApplication::applicationFilePath(), QString::fromStdString(house.path())});
         QVERIFY(process.waitForFinished(30000));
-        const QByteArray said = process.readAll();
+        const QByteArray said = process.readAllStandardOutput();
         if (process.exitCode() != 42)
             QSKIP(("nothing can be mounted here: " + said).constData());
         QCOMPARE(house.others(), others);

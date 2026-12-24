@@ -197,12 +197,11 @@ private Q_SLOTS:
         tree.folder("t/memory");
         tree.write("t/file", "x");
         QProcess process;
-        process.setProcessChannelMode(QProcess::MergedChannels);
         const QString t = QString::fromStdString(tree.at("t"));
         process.start(QStringLiteral("unshare"), {QStringLiteral("-rm"), QStringLiteral("sh"), QStringLiteral("-c"),
             QStringLiteral("mount --bind \"$1/../other\" \"$1/bind\" && mount --bind \"$1/../other/big\" \"$1/file\" && mount -t tmpfs -o size=1m none \"$1/memory\" && head -c 500000 /dev/zero > \"$1/memory/in\" && exec \"$0\" --sum \"$1\""), QCoreApplication::applicationFilePath(), t});
         QVERIFY(process.waitForFinished(30000));
-        const QByteArray said = process.readAll();
+        const QByteArray said = process.readAllStandardOutput();
         if (process.exitCode() != 42)
             QSKIP(("nothing can be mounted here: " + said).constData());
         // the folder itself, and nothing of the three
