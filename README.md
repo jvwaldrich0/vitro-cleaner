@@ -79,7 +79,7 @@ An invented tree of 1,000,000 files in 11,000 folders, in memory, from the start
 
 ## Not here
 
-Removing installed programs or packages that nobody needs, unused Flatpak runtimes, duplicate files, cleaning inside of programs (browser history, databases), wiping so that nothing can be recovered, cleaning at certain times, the trash of other disks, caches in other places than `~/.cache`, packages of other systems than those with pacman, and reading disks of the network in the list of disks. Formatting and resizing disks is what [Vitro Disks](https://github.com/jvwaldrich0/vitro-disks) does.
+A chart of boxes, the length of files instead of the room they take, removing installed programs or packages that nobody needs, unused Flatpak runtimes, duplicate files, cleaning inside of programs (browser history, databases), wiping so that nothing can be recovered, cleaning at certain times, the trash of other disks, caches in other places than `~/.cache`, packages of other systems than those with pacman, and reading disks of the network in the list of disks. Formatting and resizing disks is what [Vitro Disks](https://github.com/jvwaldrich0/vitro-disks) does.
 
 ## Install
 
